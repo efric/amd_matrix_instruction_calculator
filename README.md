@@ -5,7 +5,7 @@ This repository contains a tool for generating information about the matrix mult
 This tool allows users to generate instruction-level information such as computational throughput and register usage.
 It also allows users to generate mappings between matrix element and hardware registers.
 
-This tool supports the Matrix Fused-Multiply Add (MFMA) and Sparse Matrix Fused Multiply Accumulate (SMFMAC) instructions that are the ISA-level interface to the Matrix Cores within the AMD Instinct MI100, MI200, and MI300 series processors.
+This tool supports the Matrix Fused-Multiply Add (MFMA) and Sparse Matrix Fused Multiply Accumulate (SMFMAC) instructions that are the ISA-level interface to the Matrix Cores within the AMD Instinct MI100, MI200, MI300, and CDNA4/gfx950 series processors.
 It also supports the Wave Matrix Multiply Accumulate (WMMA) and Sparse Wave Matrix Multiply Accumulate (SWMMAC) instructions that are the ISA-level interface to the AI Accelerators within the AMD Radeon RDNA&trade; 3 and RDNA 4 processors.
 
 This tool offers five options for each matrix multiplication instruction:
@@ -15,7 +15,7 @@ This tool offers five options for each matrix multiplication instruction:
 * Print the register and lane combinations for an entire A\[\], B\[\], C\[\], or D\[\] matrix (`--register-layout`)
 * Print the A\[\], B\[\], C\[\], or D\[\] matrix entries for all the instructions' registers and lanes (`--matrix-layout`)
 
-The sparse matrix multiplication instructions included in the AMD CDNA3- and RDNA4-based accelerators also have a K\[\] matrix, which contains the compression information for the A\[\] matrix.
+The sparse matrix multiplication instructions included in the AMD CDNA3-, CDNA4-, and RDNA4-based accelerators also have a K\[\] matrix, which contains the compression information for the A\[\] matrix.
 This K\[\] matrix takes the place of the C\[\] input data matrix.
 This tool can also print the register and lane mappings of the K\[\] matrix using the last four options (`--get-register`, `--matrix-entry`, `--register-layout`, `--matrix-layout`), but only for instructions that are sparse.
 
@@ -87,6 +87,7 @@ Command line parameters are case sensitive, but inputs for the command-line para
     * `CDNA`, `CDNA1`, `gfx908`, `arcturus`, or `MI100`: The AMD Instinct&trade; MI100 series of accelerators
     * `CDNA2`, `gfx90a`, `aldebaran`, `MI200`, `MI210`, `MI250`, or `MI250X`: The AMD Instinct MI200 series of accelerators, including AMD Instinct MI210, AMD Instinct MI250, and AMD Instinct MI250X
     * `CDNA3`, `gfx940`, `gfx941`, `gfx942`, `aqua_vanjaram`, `MI300`, `MI300A`, `MI300X`, or `MI325X`: The AMD Instinct MI300 series of accelerators
+    * `CDNA4` or `gfx950`: The AMD CDNA4 series of accelerators
     * `RDNA3`, `gfx1100`, `gfx1101`, `gfx1102`, `gfx1103`, `gfx1150`, `gfx1151`, `gfx1152`, or `gfx1153`: The AMD Radeon&trade; RDNA&trade; 3 series of GPUs
     * `RDNA4`, `gfx1200` or `gfx1201`: The AMD Radeon RDNA 4 series of GPUs
 * `--list-instructions` (or `-L`): This parameter will print the supported matrix multiplication instructions for the chosen architecture and exit the application.

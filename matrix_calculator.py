@@ -30,6 +30,7 @@ AMD Instinct(tm) accelerators, including:
  - AMD CDNA(tm) 1 architecture accelerators, such as AMD Instinct MI100
  - AMD CDNA 2 architecture accelerators, such as AMD Instinct MI200
  - AMD CDNA 3 architecture accelerators, such as AMD Instinct MI300
+ - AMD CDNA 4 architecture accelerators
 
 This also includes the Wave Matrix Multiply Accumulate (WMMA) and Sparse
 Wave Matrix Multiply Accumulate (SWMMAC) instructions that drive the AI
@@ -98,6 +99,8 @@ dict_isas = {
     'mi300x'           : 'cdna3',
     'mi325x'           : 'cdna3',
     'aqua_vanjaram'    : 'cdna3',
+    'cdna4'            : 'cdna4',
+    'gfx950'           : 'cdna4',
     'rdna3'            : 'rdna3',
     'gfx1100'          : 'rdna3',
     'gfx1101'          : 'rdna3',
@@ -2298,6 +2301,7 @@ dict_insts: Dict[str, Dict[str, MatrixInstruction]] = {
             'coexec_delay': 8
         }
     },
+    'cdna4': {},
     'rdna3': {
         'v_wmma_f32_16x16x16_f16': {
             'arch': 'rdna3',
@@ -2920,6 +2924,86 @@ dict_insts: Dict[str, Dict[str, MatrixInstruction]] = {
     }
 }
 
+def make_cdna4_smfmac(opcode: int, in_type: str, in_type_src1: str, out_type: str,
+                      m: int, n: int, k: int, cycles: int, integer: bool,
+                      cbsz_abid: bool) -> MatrixInstruction:
+    """Creates a CDNA4 SMFMAC instruction metadata entry."""
+    return {
+        'arch': 'cdna4',
+        'opcode': opcode,
+        'in_type': in_type,
+        'in_type_src1': in_type_src1,
+        'out_type': out_type,
+        'm': m,
+        'n': n,
+        'k': k,
+        'blocks': 1,
+        'cycles': cycles,
+        'integer': integer,
+        'c_d_arch': True,
+        'gpr_byte_align': 8,
+        'blgp': False,
+        'cbsz_abid': cbsz_abid,
+        'sparse': True,
+        'cd_opsel': False,
+        'neg': False,
+        'coexec': True,
+        'coexec_delay': 8
+    }
+
+dict_insts['cdna4'].update({
+    'v_mfma_f32_16x16x32_f16': {
+        'arch': 'cdna4',
+        'opcode': 84,
+        'in_type': 'fp16',
+        'in_type_src1': 'fp16',
+        'out_type': 'fp32',
+        'm': 16,
+        'n': 16,
+        'k': 32,
+        'blocks': 1,
+        'cycles': 16,
+        'integer': False,
+        'c_d_arch': True,
+        'gpr_byte_align': 8,
+        'blgp': False,
+        'cbsz_abid': False,
+        'sparse': False,
+        'cd_opsel': False,
+        'neg': False,
+        'coexec': True,
+        'coexec_delay': 4
+    },
+    'v_smfmac_f32_16x16x64_bf16':
+        make_cdna4_smfmac(57, 'bf16', 'bf16', 'fp32', 16, 16, 64, 16, False, True),
+    'v_smfmac_i32_16x16x128_i8':
+        make_cdna4_smfmac(58, 'int8', 'int8', 'int32', 16, 16, 128, 16, True, False),
+    'v_smfmac_f32_16x16x128_bf8_bf8':
+        make_cdna4_smfmac(59, 'amd_bf8', 'amd_bf8', 'fp32', 16, 16, 128, 16, False, False),
+    'v_smfmac_f32_16x16x128_bf8_fp8':
+        make_cdna4_smfmac(60, 'amd_bf8', 'amd_fp8', 'fp32', 16, 16, 128, 16, False, False),
+    'v_smfmac_f32_16x16x128_fp8_bf8':
+        make_cdna4_smfmac(61, 'amd_fp8', 'amd_bf8', 'fp32', 16, 16, 128, 16, False, False),
+    'v_smfmac_f32_16x16x128_fp8_fp8':
+        make_cdna4_smfmac(67, 'amd_fp8', 'amd_fp8', 'fp32', 16, 16, 128, 16, False, False),
+    'v_smfmac_f32_32x32x32_bf16':
+        make_cdna4_smfmac(70, 'bf16', 'bf16', 'fp32', 32, 32, 32, 32, False, True),
+    'v_smfmac_i32_32x32x64_i8':
+        make_cdna4_smfmac(71, 'int8', 'int8', 'int32', 32, 32, 64, 32, True, False),
+    'v_smfmac_f32_32x32x64_bf8_bf8':
+        make_cdna4_smfmac(75, 'amd_bf8', 'amd_bf8', 'fp32', 32, 32, 64, 32, False, False),
+    'v_smfmac_f32_32x32x64_bf8_fp8':
+        make_cdna4_smfmac(78, 'amd_bf8', 'amd_fp8', 'fp32', 32, 32, 64, 32, False, False),
+    'v_smfmac_f32_32x32x64_fp8_bf8':
+        make_cdna4_smfmac(79, 'amd_fp8', 'amd_bf8', 'fp32', 32, 32, 64, 32, False, False),
+    'v_smfmac_f32_32x32x64_fp8_fp8':
+        make_cdna4_smfmac(83, 'amd_fp8', 'amd_fp8', 'fp32', 32, 32, 64, 32, False, False),
+    'v_smfmac_f32_16x16x64_f16':
+        make_cdna4_smfmac(90, 'fp16', 'fp16', 'fp32', 16, 16, 64, 16, False, True),
+    'v_smfmac_f32_32x32x32_f16':
+        make_cdna4_smfmac(91, 'fp16', 'fp16', 'fp32', 32, 32, 32, 32, False, True)
+})
+
 def is_gfx9_arch(inst_info: MatrixInstruction) -> bool:
     """ Queries if an instruction is in the gfx9 architecture.
 
@@ -2929,10 +3013,10 @@ def is_gfx9_arch(inst_info: MatrixInstruction) -> bool:
 
     Returns:
         A boolean that is True when the architecture for the input MatrixInstruction is from
-        a gfx9 architecture (i.e., CDNA1, CDNA2, or CDNA3).
+        a gfx9 architecture (i.e., CDNA1, CDNA2, CDNA3, or CDNA4).
         The boolean will be False if the MatrixInstruction is from a non-gfx9 architecture.
     """
-    return inst_info['arch'] in ('cdna1', 'cdna2', 'cdna3')
+    return inst_info['arch'] in ('cdna1', 'cdna2', 'cdna3', 'cdna4')
 
 def is_gfx11_arch(inst_info: MatrixInstruction) -> bool:
     """ Queries if an instruction is in the gfx11 architecture.
@@ -3688,9 +3772,19 @@ class InstCalc(metaclass=ABCMeta):
         del opsel
         return 0
 
+    def _get_sparse_index_set_regnos(self) -> Optional[int]:
+        """Returns the number of register slots used by one sparse-index set.
+
+        Most architectures derive this directly from the input data width. Some sparse
+        instructions have wider A layouts and therefore need a larger ABID-selected set.
+        Returning None keeps the legacy data-width-derived behavior.
+        """
+        return None
+
     @staticmethod
     def _get_reg_name(data_size: int, sparse: bool, compression_index: bool, k_cbsz: int,
-                      k_abid: int, k_opsel_offset: int, regno: int) -> str:
+                      k_abid: int, k_opsel_offset: int, regno: int,
+                      k_set_regnos: Optional[int] = None) -> str:
         """ Calculates the register name and formats it as Va.c.
 
         Calculates the register name (but not lane) based on a regno. Formats it in Va.c
@@ -3788,7 +3882,9 @@ class InstCalc(metaclass=ABCMeta):
             this_str += "0"
             # Move the register up by (8 / N) register slots for every value of ABID
             if k_cbsz == 0:
-                regno += int((64 * k_abid) / data_size)
+                if k_set_regnos is None:
+                    k_set_regnos = int(64 / data_size)
+                regno += int(k_set_regnos * k_abid)
             # Do a floor(regno / 2) to get the base register bits that will hold this register,
             # then multiply by 4 to offset the bits.
             index = int(regno / 2) * 4
@@ -4457,7 +4553,7 @@ class InstCalc(metaclass=ABCMeta):
             regno = int(reg * gpr_ratio) + int(offset)
             is_k = matrix.lower() == 'k'
             base_gpr_name = self._get_reg_name(data_size, sparse, is_k, cbsz, abid, opsel_offset,
-                                               regno)
+                                               regno, self._get_sparse_index_set_regnos())
             gpr_lane_name = self.__format_reg_lane(base_gpr_name, lane)
             if gpr_lane_name not in register_dict:
                 if ((matrix.lower() in ('a', 'k')) and cbsz != 0):
@@ -4769,7 +4865,8 @@ class InstCalc(metaclass=ABCMeta):
             row_tab = [str(lane)]
             for regno in range(total_gpr_slots):
                 base_gpr_name = self._get_reg_name(data_size, sparse, matrix.lower() == 'k',
-                                                   cbsz, abid, opsel_offset, regno)
+                                                   cbsz, abid, opsel_offset, regno,
+                                                   self._get_sparse_index_set_regnos())
                 gpr_lane_name = self.__format_reg_lane(base_gpr_name, lane)
                 # If we have CBSZ and ABID set, some lanes may not exist in this
                 # table, so skip over putting them in the list to print.
@@ -4805,7 +4902,8 @@ class InstCalc(metaclass=ABCMeta):
             # fill them with 4 matrix entries.
             if (not sparse or regno % 2 == 0):
                 header.append(self._get_reg_name(data_size, sparse, matrix.lower() == 'k',
-                                                 cbsz, abid, opsel_offset, regno))
+                                                 cbsz, abid, opsel_offset, regno,
+                                                 self._get_sparse_index_set_regnos()))
 
         deduplicated = []
         for x in table_to_print:
@@ -5383,6 +5481,28 @@ class InstCalcGfx9(InstCalc):
             return False
         return True
 
+    def __is_cdna4_wide_smfmac(self) -> bool:
+        """Returns True for CDNA4 SMFMAC instructions with doubled K layouts."""
+        if self.arch_name.lower() != 'cdna4' or not self.inst_info['sparse']:
+            return False
+        dims = (self.inst_info['m'], self.inst_info['n'], self.inst_info['k'])
+        if get_data_size(self.inst_info['in_type']) == 16:
+            return dims in ((16, 16, 64), (32, 32, 32))
+        return dims in ((16, 16, 128), (32, 32, 64))
+
+    def __get_cdna4_wide_k_layout(self, outer_dim: int) -> Tuple[int, int]:
+        """Returns the half-K split and K values per lane group for CDNA4 wide SMFMAC."""
+        lane_groups = int(64 / (outer_dim * self.inst_info['blocks']))
+        half_k = int(self.inst_info['k'] / 2)
+        return (half_k, int(half_k / lane_groups))
+
+    def _get_sparse_index_set_regnos(self) -> Optional[int]:
+        """Returns the register-slot width for a sparse-index set."""
+        if self.__is_cdna4_wide_smfmac():
+            (_, k_per_lane_group) = self.__get_cdna4_wide_k_layout(self.inst_info['m'])
+            return k_per_lane_group
+        return super()._get_sparse_index_set_regnos()
+
     def get_num_compression_sets(self) -> int:
         """ Returns the number of compression index sets that an instruction has
 
@@ -5391,12 +5511,40 @@ class InstCalcGfx9(InstCalc):
                 instruction allows for the given configuration
         """
         ret_val = 0
-        if self.arch_name.lower() == 'cdna3':
+        if self.arch_name.lower() in ('cdna3', 'cdna4'):
             if get_data_size(self.inst_info['in_type']) == 16:
-                ret_val = 4
+                ret_val = 2 if self.__is_cdna4_wide_smfmac() else 4
             elif get_data_size(self.inst_info['in_type']) == 8:
-                ret_val = 2
+                ret_val = 1 if self.__is_cdna4_wide_smfmac() else 2
         return ret_val
+
+    def __get_cdna4_wide_input_reg_lanes(self, outer_dim: int, index: int, k: int,
+                                         data_size: int, sparse: bool,
+                                         compression_index: bool, cbsz: int, abid: int,
+                                         blgp: int) -> Tuple[str, List[int]]:
+        """Calculates input layouts for CDNA4 SMFMAC instructions with doubled K depth."""
+        (half_k, k_per_lane_group) = self.__get_cdna4_wide_k_layout(outer_dim)
+        k_half = int(k / half_k)
+        k_in_half = k % half_k
+        lane_group = int(k_in_half / k_per_lane_group)
+        local_k = k_in_half % k_per_lane_group
+
+        if sparse or compression_index:
+            local_element = k_half * int(k_per_lane_group / 2) + int(local_k / 2)
+        else:
+            local_element = k_half * k_per_lane_group + local_k
+
+        if compression_index:
+            register_name = self._get_reg_name(data_size, sparse, compression_index, cbsz, abid,
+                                               0, local_element,
+                                               self._get_sparse_index_set_regnos())
+        else:
+            register_name = self._get_reg_name(data_size, sparse, compression_index, 0, 0,
+                                               0, local_element,
+                                               self._get_sparse_index_set_regnos())
+        lane = lane_group * outer_dim + index
+        lane = self._get_blgp_transformed_lane(lane, blgp)
+        return (register_name, [lane])
 
     def __get_input_reg_lanes(self, M: int, K: int, B: int, i: int, k: int, b: int,
                               data_size: int, sparse: bool, compression_index: bool,
@@ -5461,7 +5609,8 @@ class InstCalcGfx9(InstCalc):
         # will not move to different registers as we walk over k.
         local_element = k % elements_in_contiguous_gprs
         register_name = self._get_reg_name(data_size, sparse, compression_index, k_cbsz, k_abid,
-                                           0, local_element)
+                                           0, local_element,
+                                           self._get_sparse_index_set_regnos())
 
         # The lane within the chosen register has three parts:
         # First: every block will walk over an entire column of the input (if
@@ -5601,10 +5750,16 @@ class InstCalcGfx9(InstCalc):
             # However, we use 'k_to_calc' because we need the original 'k' for
             # string that is returned to the screen.
             if inst_info['sparse']:
-                K = int(K / 2)
-                k_to_calc = int(k / 2)
                 post_cbsz_abid_block = block
                 sparse = True
+                if self.__is_cdna4_wide_smfmac():
+                    compress_index = matrix.lower() == 'k'
+                    (reg, lanes) = self.__get_cdna4_wide_input_reg_lanes(
+                        M, i, k, size, sparse, compress_index, cbsz, abid, blgp)
+                    element_name = f"{matrix.upper()}[{i}][{k}]"
+                    return (element_name, reg, lanes)
+                K = int(K / 2)
+                k_to_calc = int(k / 2)
             else:
                 post_cbsz_abid_block = self._get_cbsz_abid_transformed_block(block, cbsz, abid)
                 k_to_calc = k
@@ -5619,8 +5774,12 @@ class InstCalcGfx9(InstCalc):
                                                           compress_index, 0, 0, blgp)
             element_name = f"{matrix.upper()}[{i}][{k}]"
         elif matrix.lower() == 'b':
-            (reg, lanes) = self.__get_input_reg_lanes(N, K, B, j, k, block, size, sparse,
-                                                      compress_index, 0, 0, blgp)
+            if self.__is_cdna4_wide_smfmac():
+                (reg, lanes) = self.__get_cdna4_wide_input_reg_lanes(
+                    N, j, k, size, sparse, compress_index, 0, 0, blgp)
+            else:
+                (reg, lanes) = self.__get_input_reg_lanes(N, K, B, j, k, block, size, sparse,
+                                                          compress_index, 0, 0, blgp)
             element_name = f"{matrix.upper()}[{k}][{j}]"
         else: # (matrix.lower() == 'c' or matrix.lower() == 'd'):
             (reg, lanes) = self.__get_output_reg_lanes(M, N, i, j, block, size)
@@ -5687,7 +5846,7 @@ class InstCalcGfx9(InstCalc):
         check_matrix_support(matrix, ('a', 'b', 'c', 'd', 'k'), self.__class__.__name__)
         num_regnos_to_print = super()._calculate_num_regnos_to_print(matrix, gpr_ratio)
         if matrix.lower() == 'k':
-            num_regnos_to_print *= 2
+            num_regnos_to_print *= 4 if self.__is_cdna4_wide_smfmac() else 2
         return num_regnos_to_print
 
     def _coord_to_input_reg_eqn(self, matrix: str, wave_size: Optional[int] = 64) -> str:
@@ -5717,6 +5876,39 @@ class InstCalcGfx9(InstCalc):
         num_gprs = self._get_instruction_num_gprs(matrix)
 
         ret_string = "Unknown"
+        if self.__is_cdna4_wide_smfmac():
+            if matrix.lower() == 'b':
+                outer_dim = inst_info['n']
+                sparse_reg = False
+            else:
+                outer_dim = inst_info['m']
+                sparse_reg = True
+            (half_k, k_per_lane_group) = self.__get_cdna4_wide_k_layout(outer_dim)
+            if sparse_reg:
+                local_regno = (f"{int(k_per_lane_group / 2)} * floor(k / {half_k}) + "
+                               f"floor((k % {k_per_lane_group}) / 2)")
+            else:
+                local_regno = (f"{k_per_lane_group} * floor(k / {half_k}) + "
+                               f"(k % {k_per_lane_group})")
+            if matrix.lower() == 'k':
+                ret_string = f"0.[4*floor(({local_regno}) / 2)+3 : "
+                ret_string += f"4*floor(({local_regno}) / 2)]"
+            elif sparse_reg:
+                if in_size == 16:
+                    ret_string = f"floor(({local_regno}) / 2)"
+                else:
+                    ret_string = f"floor(({local_regno}) / 4)"
+                    ret_string += f".[16*(floor(({local_regno}) / 2) % 2)+15 : "
+                    ret_string += f"16*(floor(({local_regno}) / 2) % 2)]"
+            else:
+                if in_size == 16:
+                    ret_string = f"floor(({local_regno}) / 2)"
+                    ret_string += ".[16*(k % 2)+15 : 16*(k % 2)]"
+                else:
+                    ret_string = f"floor(({local_regno}) / 4)"
+                    ret_string += ".[8*(k % 4)+7 : 8*(k % 4)]"
+            return ret_string
+
         normal_a = (matrix.lower() == 'a' and not inst_info['sparse'])
         if (normal_a or matrix.lower() == 'b'):
             # We do not need a sub-register, so no reason to print anything but reg 0
@@ -5830,6 +6022,11 @@ class InstCalcGfx9(InstCalc):
 
         ret_string = "Unknown"
         if matrix.lower() in ('a', 'b'):
+            if self.__is_cdna4_wide_smfmac():
+                outer_dim = N if matrix.lower() == 'b' else M
+                idx = 'j' if matrix.lower() == 'b' else 'i'
+                (half_k, k_per_lane_group) = self.__get_cdna4_wide_k_layout(outer_dim)
+                return f"{outer_dim} * floor((k % {half_k}) / {k_per_lane_group}) + {idx}"
             if blocks > 1:
                 ret_string = f"{M} * block + "
             else:
@@ -5846,6 +6043,9 @@ class InstCalcGfx9(InstCalc):
             else:
                 ret_string += 'j'
         elif matrix.lower() == 'k':
+            if self.__is_cdna4_wide_smfmac():
+                (half_k, k_per_lane_group) = self.__get_cdna4_wide_k_layout(M)
+                return f"{M} * floor((k % {half_k}) / {k_per_lane_group}) + i"
             contig_vals = int(32 / in_size) * 4
             ret_string = f"{M} * floor(k / {contig_vals}) + i"
         else: # c or d
@@ -5953,6 +6153,38 @@ class InstCalcGfx9(InstCalc):
         sparse = inst_info['sparse'] and matrix.lower() in ('a', 'k')
         ret_string = ""
         k_per_register = int(self._get_elements_per_gpr(data_size, sparse))
+        if self.__is_cdna4_wide_smfmac():
+            outer_dim = inst_info['n'] if matrix.lower() == 'b' else inst_info['m']
+            (half_k, k_per_lane_group) = self.__get_cdna4_wide_k_layout(outer_dim)
+            if matrix.lower() == 'b':
+                gpr_ratio = int(32 / data_size)
+                regno = f"{gpr_ratio} * GPR_num + floor(GPR_bits / {data_size})"
+                ret_string = f"{half_k} * floor(({regno}) / {k_per_lane_group}) + "
+                ret_string += f"{k_per_lane_group} * floor(lane / {outer_dim}) + "
+                ret_string += f"(({regno}) % {k_per_lane_group})"
+            elif matrix.lower() == 'a':
+                if data_size == 16:
+                    gprs_per_k_half = int(k_per_lane_group / 4)
+                    start_point = f"{half_k} * floor(GPR_num / {gprs_per_k_half})"
+                    start_point += f" + {k_per_lane_group} * floor(lane / {outer_dim})"
+                    start_point += f" + 4 * (GPR_num % {gprs_per_k_half})"
+                else:
+                    gprs_per_k_half = int(k_per_lane_group / 8)
+                    start_point = f"{half_k} * floor(GPR_num / {gprs_per_k_half})"
+                    start_point += f" + {k_per_lane_group} * floor(lane / {outer_dim})"
+                    start_point += f" + 8 * (GPR_num % {gprs_per_k_half})"
+                    start_point += " + 4 * floor(GPR_bits / 16)"
+                end_point = f"{start_point} + 3"
+                ret_string = f"{end_point}\nthrough\n{start_point}"
+            else: # matrix.lower() == 'k'
+                index_group = "floor(GPR_bits / 4)"
+                groups_per_k_half = int(k_per_lane_group / 4)
+                start_point = f"{half_k} * floor(({index_group}) / {groups_per_k_half})"
+                start_point += f" + {k_per_lane_group} * floor(lane / {outer_dim})"
+                start_point += f" + 4 * (({index_group}) % {groups_per_k_half})"
+                end_point = f"{start_point} + 3"
+                ret_string = f"{end_point}\nthrough\n{start_point}"
+            return ret_string
         if not sparse:
             if inst_info['k'] == 1:
                 ret_string = "0"
@@ -5999,7 +6231,10 @@ class InstCalcGfx9(InstCalc):
                 current architecture; defaults to "VOP3P-MAI" in gfx9.
         """
         super()._print_opcode(encoding_name)
-        print(f"    {encoding_name} Opcode: {self.inst_info['opcode'] & 0x3f:#02x}")
+        opcode = self.inst_info['opcode']
+        if self.arch_name.lower() != 'cdna4':
+            opcode &= 0x3f
+        print(f"    {encoding_name} Opcode: {opcode:#02x}")
 
     def _print_matrix_dims(self) -> None:
         """ Prints the dimensions of matrices used by an instruction on a target architecture.
